@@ -9,8 +9,8 @@ import pe.edu.upeu.microserviceinventory2.infrastructure.adapters.output.persist
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-11-25T14:27:56-0500",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 23.0.2 (Amazon.com Inc.)"
+    date = "2026-03-30T17:57:59-0500",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.45.0.v20260224-0835, environment: Java 21.0.10 (Eclipse Adoptium)"
 )
 @Component
 public class StatePersistenceMapperImpl implements StatePersistenceMapper {
@@ -24,8 +24,8 @@ public class StatePersistenceMapperImpl implements StatePersistenceMapper {
         StateEntity.StateEntityBuilder stateEntity = StateEntity.builder();
 
         stateEntity.idState( state.getIdState() );
-        stateEntity.name( state.getName() );
         stateEntity.isActive( state.getIsActive() );
+        stateEntity.name( state.getName() );
 
         return stateEntity.build();
     }
@@ -39,8 +39,8 @@ public class StatePersistenceMapperImpl implements StatePersistenceMapper {
         State.StateBuilder state = State.builder();
 
         state.idState( entity.getIdState() );
-        state.name( entity.getName() );
         state.isActive( entity.getIsActive() );
+        state.name( entity.getName() );
 
         return state.build();
     }

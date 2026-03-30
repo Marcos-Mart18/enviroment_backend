@@ -11,8 +11,8 @@ import pe.edu.upeu.microserviceinventory2.infrastructure.adapters.output.persist
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-11-25T14:27:56-0500",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 23.0.2 (Amazon.com Inc.)"
+    date = "2026-03-30T17:58:00-0500",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.45.0.v20260224-0835, environment: Java 21.0.10 (Eclipse Adoptium)"
 )
 @Component
 public class ResourceTypePersistenceMapperImpl implements ResourceTypePersistenceMapper {
@@ -25,11 +25,11 @@ public class ResourceTypePersistenceMapperImpl implements ResourceTypePersistenc
 
         ResourceTypeEntity.ResourceTypeEntityBuilder resourceTypeEntity = ResourceTypeEntity.builder();
 
-        resourceTypeEntity.idResourceType( model.getIdResourceType() );
-        resourceTypeEntity.name( model.getName() );
-        resourceTypeEntity.isActive( model.getIsActive() );
-        resourceTypeEntity.idCategoryResource( model.getIdCategoryResource() );
         resourceTypeEntity.categoryResource( categoryResourceToCategoryResourceEntity( model.getCategoryResource() ) );
+        resourceTypeEntity.idCategoryResource( model.getIdCategoryResource() );
+        resourceTypeEntity.idResourceType( model.getIdResourceType() );
+        resourceTypeEntity.isActive( model.getIsActive() );
+        resourceTypeEntity.name( model.getName() );
 
         return resourceTypeEntity.build();
     }
@@ -42,11 +42,11 @@ public class ResourceTypePersistenceMapperImpl implements ResourceTypePersistenc
 
         ResourceType.ResourceTypeBuilder resourceType = ResourceType.builder();
 
-        resourceType.idResourceType( entity.getIdResourceType() );
-        resourceType.name( entity.getName() );
-        resourceType.isActive( entity.getIsActive() );
-        resourceType.idCategoryResource( entity.getIdCategoryResource() );
         resourceType.categoryResource( categoryResourceEntityToCategoryResource( entity.getCategoryResource() ) );
+        resourceType.idCategoryResource( entity.getIdCategoryResource() );
+        resourceType.idResourceType( entity.getIdResourceType() );
+        resourceType.isActive( entity.getIsActive() );
+        resourceType.name( entity.getName() );
 
         return resourceType.build();
     }
@@ -73,8 +73,8 @@ public class ResourceTypePersistenceMapperImpl implements ResourceTypePersistenc
         CategoryResourceEntity.CategoryResourceEntityBuilder categoryResourceEntity = CategoryResourceEntity.builder();
 
         categoryResourceEntity.idCategoryResource( categoryResource.getIdCategoryResource() );
-        categoryResourceEntity.name( categoryResource.getName() );
         categoryResourceEntity.isActive( categoryResource.getIsActive() );
+        categoryResourceEntity.name( categoryResource.getName() );
 
         return categoryResourceEntity.build();
     }
@@ -87,8 +87,8 @@ public class ResourceTypePersistenceMapperImpl implements ResourceTypePersistenc
         CategoryResource.CategoryResourceBuilder categoryResource = CategoryResource.builder();
 
         categoryResource.idCategoryResource( categoryResourceEntity.getIdCategoryResource() );
-        categoryResource.name( categoryResourceEntity.getName() );
         categoryResource.isActive( categoryResourceEntity.getIsActive() );
+        categoryResource.name( categoryResourceEntity.getName() );
 
         return categoryResource.build();
     }

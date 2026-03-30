@@ -10,8 +10,8 @@ import pe.edu.upeu.microserviceinventory2.infrastructure.adapters.input.rest.mod
 
 @Generated(
     value = "org.mapstruct.ap.MappingProcessor",
-    date = "2025-11-25T14:27:56-0500",
-    comments = "version: 1.5.5.Final, compiler: javac, environment: Java 23.0.2 (Amazon.com Inc.)"
+    date = "2026-03-30T17:57:59-0500",
+    comments = "version: 1.5.5.Final, compiler: Eclipse JDT (IDE) 3.45.0.v20260224-0835, environment: Java 21.0.10 (Eclipse Adoptium)"
 )
 @Component
 public class ResourceAssignmentRestMapperImpl implements ResourceAssignmentRestMapper {
@@ -38,8 +38,8 @@ public class ResourceAssignmentRestMapperImpl implements ResourceAssignmentRestM
 
         ResourceAssignmentResponse resourceAssignmentResponse = new ResourceAssignmentResponse();
 
-        resourceAssignmentResponse.setIdResourceAssignment( model.getIdResourceAssignment() );
         resourceAssignmentResponse.setIdAcademicSpace( model.getIdAcademicSpace() );
+        resourceAssignmentResponse.setIdResourceAssignment( model.getIdResourceAssignment() );
         resourceAssignmentResponse.setResource( model.getResource() );
 
         return resourceAssignmentResponse;
