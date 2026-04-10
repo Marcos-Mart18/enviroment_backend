@@ -1,0 +1,44 @@
+# Docker build context exclusions
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Build artifacts
+target/
+/build
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# CI/CD
+.github/
+.gitlab-ci.yml
+.travis.yml
+
+# Documentation
+README.md
+*.md
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# Java backend (not needed for Rust motor)
+enviroment_backend/
+
+# Test data / temporary files
+test_data/
+tmp/

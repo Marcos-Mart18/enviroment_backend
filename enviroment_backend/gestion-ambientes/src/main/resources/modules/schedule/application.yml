@@ -1,0 +1,29 @@
+# ============================================================
+# SCHEDULE MODULE CONFIG - MIGRATED TO MONOLITH
+# ============================================================
+modules:
+  schedule:
+    enabled: true
+    schema: schedule
+    notes: "Migrado de microservice_schedule"
+    entities:
+      - Schedule
+      - TypeAssignment
+      - TypeHour
+      - WeekDay
+      - ScheduleAssignment
+
+# Jackson Configuration
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: America/Lima
+
+# ============================================================
+# MIGRATION NOTES:
+# - Eureka client removed (not needed in monolith)
+# - Uses monolith datasource (consolidated)
+# - No SQL migrations found (uses JPA auto-ddl)
+# - Check Course integration (ScheduleAssignment references Course)
+# ============================================================

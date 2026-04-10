@@ -1,0 +1,27 @@
+# ============================================================
+# INCIDENT MODULE CONFIG - MIGRATED TO MONOLITH
+# ============================================================
+modules:
+  incident:
+    enabled: true
+    schema: incident
+    notes: "Migrado de microservice_incident"
+    entities:
+      - Incident
+      - IncidentAttachment
+      - Severity
+      - Status
+
+# Jackson Configuration
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: America/Lima
+
+# ============================================================
+# MIGRATION NOTES:
+# - Eureka client removed (not needed in monolith)
+# - Uses monolith datasource (consolidated)
+# - No external service dependencies
+# ============================================================

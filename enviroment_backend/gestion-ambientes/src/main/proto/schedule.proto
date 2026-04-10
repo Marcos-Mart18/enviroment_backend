@@ -1,0 +1,157 @@
+syntax = "proto3";
+
+package schedule;
+
+// ─────────────────────────────────────────────
+// Time convention:
+//   All times are encoded as int32 minutes since midnight (0..1440).
+//   Week days: 1 = Monday … 7 = Sunday.
+// ─────────────────────────────────────────────
+
+// ─────────────────────────────────────────────
+// INPUT MESSAGES (Spring Boot → Rust engine)
+// ─────────────────────────────────────────────
+
+// One assignment the engine must schedule.
+message CourseAssignmentPayload {
+    int64 id_course_assignment = 1;
+    int64 id_teacher           = 2;
+    int64 id_group             = 3;
+
+    // Student count of the group — used for room capacity checks.
+    int32 group_capacity       = 4;
+
+    int32 total_hours          = 5;
+    int32 assigned_hours       = 6;
+
+    // If true, this assignment may be split into blocks of `split_hours`.
+    bool  is_splittable        = 7;
+    int32 split_hours          = 8;
+
+    // Higher value = schedule earlier.
+    int32 priority             = 9;
+
+    // Pinned / re-planning support: if `is_locked` is true the assignment
+    // carries an authoritative placement (week day + window + space id) that
+    // the solver must respect as an immovable obstacle. Used when the client
+    // re-plans a partial schedule and needs to preserve specific classes.
+    bool  is_locked                 = 10;
+    int32 locked_week_day           = 11;   // 1=Monday … 7=Sunday
+    int32 locked_start_time         = 12;   // minutes since midnight
+    int32 locked_end_time           = 13;   // minutes since midnight
+    int64 locked_id_academic_space  = 14;
+}
+
+// A physical room or lab — shared across all faculties.
+message AcademicSpacePayload {
+    int64 id_academic_space = 1;
+    int32 capacity          = 2;
+    int64 id_building       = 3;
+    int64 id_floor          = 4;
+}
+
+// Hard constraint: a teacher is only available in this window on this day.
+message TeacherAvailabilityPayload {
+    int64 id_teacher  = 1;
+    int32 id_week_day = 2;   // 1=Monday … 7=Sunday
+    int32 start_time  = 3;   // minutes since midnight
+    int32 end_time    = 4;   // minutes since midnight
+}
+
+// Per-faculty scheduling policy.
+message FacultyPolicyPayload {
+    int64 id_faculty            = 1;
+    int32 max_consecutive_hours = 2;
+    int32 travel_margin_minutes = 3;
+    int32 day_start_time        = 4;   // minutes since midnight
+    int32 day_end_time          = 5;   // minutes since midnight
+    // Phase 3: Max gap (in minutes) allowed between consecutive classes of same student group.
+    // 0 = no gap allowed (zero-gap policy); > 0 = tolerance in minutes.
+    int32 max_student_gap_minutes = 6;
+}
+
+// Container for one faculty's complete scheduling batch.
+// The client streams one of these per faculty.
+message FacultyBatchRequest {
+    int64  id_faculty    = 1;
+    string faculty_name  = 2;
+
+    repeated CourseAssignmentPayload    assignments    = 3;
+    repeated AcademicSpacePayload       spaces         = 4;
+    repeated TeacherAvailabilityPayload availabilities = 5;
+    FacultyPolicyPayload                policy         = 6;
+
+    // IDs of teachers that teach in more than one faculty.
+    // These are tracked in shared state (DashMap) for cross-faculty
+    // coordination; all other teacher IDs remain thread-local.
+    repeated int64 general_teacher_ids = 7;
+}
+
+// ─────────────────────────────────────────────
+// OUTPUT MESSAGES (Rust engine → Spring Boot)
+// ─────────────────────────────────────────────
+
+// A successfully placed block in the timetable.
+message ScheduledBlock {
+    int64 id_course_assignment = 1;
+    int64 id_academic_space    = 2;
+    int32 week_day             = 3;   // 1=Monday … 7=Sunday
+    int32 start_time           = 4;   // minutes since midnight
+    int32 end_time             = 5;   // minutes since midnight
+}
+
+// An assignment the engine could not place after all retries.
+message UnresolvedConflict {
+    int64  id_course_assignment = 1;
+    // Human-readable diagnostic message (Spanish, for the secretary UI).
+    string reason               = 2;
+    int32  retry_count          = 3;
+    // Machine-readable category — one of the values listed in
+    // FacultyBatchResponse.unresolved_reasons.
+    string reason_code          = 4;
+}
+
+// One response frame streamed back per faculty.
+message FacultyBatchResponse {
+    int64 id_faculty = 1;
+
+    repeated ScheduledBlock     scheduled_blocks     = 2;
+    repeated UnresolvedConflict unresolved_conflicts = 3;
+
+    // ─── Telemetry (Phase 3) ──────────────────────────────
+    // Wall-clock milliseconds the engine spent on this faculty.
+    int64 execution_time_ms = 4;
+
+    // Total number of atomic-reservation collisions that triggered a jitter
+    // backoff. A high number relative to scheduled_blocks.size() hints at
+    // contention for a hot resource (e.g. Aula Magna, general teacher).
+    int32 collision_count = 5;
+
+    // Breakdown of unresolved-conflict reason codes → count. Lets Java
+    // aggregate why the run failed without string-matching free-form messages.
+    // Codes: NO_CAPACITY_SPACE, DAY_WINDOW_TOO_SMALL,
+    //        SPACE_COLLISION_MAX_RETRIES, TEACHER_COLLISION_MAX_RETRIES,
+    //        NO_FREE_SLOT, PINNED_CONFLICT.
+    map<string, int32> unresolved_reasons = 6;
+}
+
+// ─────────────────────────────────────────────
+// UNARY RPC support messages
+// ─────────────────────────────────────────────
+
+message ScheduleRequest  { FacultyBatchRequest  batch  = 1; }
+message ScheduleResponse { FacultyBatchResponse result = 1; }
+
+// ─────────────────────────────────────────────
+// SERVICE
+// ─────────────────────────────────────────────
+
+service ScheduleOptimizer {
+    // Bidirectional streaming: client pushes faculty batches, server streams
+    // results back as each faculty is solved. Primary production path.
+    rpc OptimizeSchedules(stream FacultyBatchRequest)
+        returns (stream FacultyBatchResponse);
+
+    // Unary convenience call for single-faculty / testing scenarios.
+    rpc OptimizeSingle(ScheduleRequest) returns (ScheduleResponse);
+}

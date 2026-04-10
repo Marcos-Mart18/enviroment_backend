@@ -1,0 +1,15 @@
+# Rust
+target/
+Cargo.lock
+
+# Java / Maven
+**/target/
+*.class
+*.jar
+.mvn/
+
+# IDEs y Sistema
+.idea/
+.vscode/
+.DS_Store
+*.iml

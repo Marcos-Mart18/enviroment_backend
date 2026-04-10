@@ -1,0 +1,76 @@
+version: '3.9'
+
+services:
+  # PostgreSQL database (shared by Java)
+  postgres:
+    image: postgres:15-alpine
+    container_name: schedule_engine_db
+    environment:
+      POSTGRES_DB: gestion_ambientes
+      POSTGRES_USER: kendell
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kendell"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Rust gRPC Schedule Engine motor
+  schedule_engine:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: schedule_engine_motor
+    environment:
+      RUST_LOG: info
+      SCHEDULE_LISTEN_ADDR: 0.0.0.0:50051
+    ports:
+      - "50051:50051"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:50051/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    # Override entrypoint if needed for debugging
+    # entrypoint: /app/schedule_engine --debug
+
+  # Java Spring Boot Orchestrator (optional, for local testing)
+  # Uncomment if running Java backend locally
+  #
+  # gestion_ambientes:
+  #   build:
+  #     context: ./enviroment_backend/gestion-ambientes
+  #     dockerfile: Dockerfile
+  #   container_name: gestion_ambientes_app
+  #   environment:
+  #     MONOLITH_DB_URL: jdbc:postgresql://postgres:5432/gestion_ambientes
+  #     MONOLITH_DB_USER: kendell
+  #     MONOLITH_DB_PASSWORD: 123456
+  #     SCHEDULE_OPTIMIZER_HOST: schedule_engine
+  #     SCHEDULE_OPTIMIZER_PORT: 50051
+  #   ports:
+  #     - "8088:8088"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     schedule_engine:
+  #       condition: service_healthy
+  #   healthcheck:
+  #     test: ["CMD", "curl", "-f", "http://localhost:8088/api/v1/schedule/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+
+volumes:
+  postgres_data:
+
+networks:
+  default:
+    name: schedule_engine_network
