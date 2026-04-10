@@ -1,0 +1,161 @@
+# ============================================================
+# CONFIGURACIÓN MONOLITO - GESTIÓN DE AMBIENTES Y HORARIOS
+# Base de datos consolidada: gestion_ambientes_db (PostgreSQL)
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: monolith-static
+    import:
+      - optional:classpath:modules/auth/application.yml
+      - optional:classpath:modules/user/application.yml
+      - optional:classpath:modules/course/application.yml
+      - optional:classpath:modules/schedule/application.yml
+      - optional:classpath:modules/environment/application.yml
+      - optional:classpath:modules/inventory/application.yml
+      - optional:classpath:modules/incident/application.yml
+
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: deferred
+
+  # ============================================================
+  # UN SOLO DATASOURCE (consolidado)
+  # ============================================================
+  datasource:
+    url: ${MONOLITH_DB_URL:jdbc:postgresql://localhost:5432/gestion_ambientes}
+    username: ${MONOLITH_DB_USER:kendell}
+    password: ${MONOLITH_DB_PASSWORD:123456}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  flyway:
+    enabled: true
+    mixed: true
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    default-schema: public
+    locations:
+      - classpath:db/migration/auth
+      - classpath:db/migration/users
+      - classpath:db/migration/course
+      - classpath:db/migration/schedule
+      - classpath:db/migration/environment
+      - classpath:db/migration/inventory
+      - classpath:db/migration/incident
+    placeholders:
+      auth_schema: ${database.schemas.auth:auth}
+      users_schema: ${database.schemas.user:users}
+      course_schema: ${database.schemas.course:course}
+      schedule_schema: ${database.schemas.schedule:schedule}
+      environment_schema: ${database.schemas.environment:environment}
+      inventory_schema: ${database.schemas.inventory:inventory}
+      incident_schema: ${database.schemas.incident:incident}
+
+  # ============================================================
+  # JPA CONFIGURATION
+  # ============================================================
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        # Schema por defecto - las entidades pueden sobreescribir con @Table(schema = "xxx")
+        default_schema: public
+
+  # ============================================================
+  # SCHEMA POR PAQUETE (configurado en entity manager)
+  # ============================================================
+  # Los schemas se definen en GestionAmbientesDataSourceConfig
+  # usando @Table(schema = "nombre_schema") en las entidades
+
+server:
+  port: ${MONOLITH_PORT:8088}
+
+# ============================================================
+# CONFIGURACIÓN DE MÓDULOS
+# ============================================================
+monolith:
+  jpa:
+    ddl-auto: ${MONOLITH_JPA_DDL_AUTO:update}
+  enabled: true
+  gateway:
+    enabled: false  # Las rutas del Gateway se migrarán a MVC controllers
+
+# ============================================================
+# LEGACY FEIGN (mantener para rollback)
+# ============================================================
+legacy-feign:
+  enabled: ${LEGACY_FEIGN_ENABLED:false}  # Cambiar a false cuando los adapters monolith estén listos
+
+external:
+  enviroment-base-url: ${ENVIRONMENT_BASE_URL:http://localhost:8088/api/v1/environments}
+
+# ============================================================
+# CONFIGURACIÓN DE SCHEMAS POR MÓDULO
+# Esta configuración se usa en los configs de cada módulo
+# ============================================================
+database:
+  schemas:
+    auth: auth
+    user: users
+    course: course
+    schedule: schedule
+    environment: environment
+    inventory: inventory
+    incident: incident
+
+modules:
+  auth:
+    schema: ${database.schemas.auth:auth}
+    config-file: modules/auth/application.yml
+    notes: "Contexto interno; usa beans de seguridad locales y sigue exponiendo legacy-feign para User."
+    status: "Migrado (monolito)"
+  user:
+    schema: ${database.schemas.user:users}
+    config-file: modules/user/application.yml
+    notes: "Migrado; usa legacy-feign hacia auth para user status lookup"
+    status: "Migrado (monolito)"
+  course:
+    schema: ${database.schemas.course:course}
+    config-file: modules/course/application.yml
+    notes: "Migrado; entities: Course, Group, Teacher, AcademicCatalog, CourseAssignment"
+    status: "Migrado (monolito)"
+  schedule:
+    schema: ${database.schemas.schedule:schedule}
+    config-file: modules/schedule/application.yml
+    notes: "Migrado; entities: Schedule, TypeAssignment, TypeHour, WeekDay, ScheduleAssignment"
+    status: "Migrado (monolito)"
+  environment:
+    schema: ${database.schemas.environment:environment}
+    config-file: modules/environment/application.yml
+    notes: "Migrado; entities: Building, Floor, State, TypeAcademicSpace, AcademicSpace"
+    status: "Migrado (monolito)"
+  inventory:
+    schema: ${database.schemas.inventory:inventory}
+    config-file: modules/inventory/application.yml
+    notes: "Migrado; entities: Resource, ResourceType, CategoryResource, ResourceAssignment, State"
+    status: "Migrado (monolito)"
+  incident:
+    schema: ${database.schemas.incident:incident}
+    config-file: modules/incident/application.yml
+    notes: "Migrado; entities: Incident, IncidentAttachment, Severity, Status"
+    status: "Migrado (monolito)"
+
+# ============================================================
+# NOTAS DE MIGRACIÓN:
+# 1. Ejecutar sql/monolith_schema.sql para crear la base consolidada
+# 2. Migrar datos de las bases legacy a los schemas correspondientes
+# 3. Configurar las variables de entorno con las credenciales reales
+# 4. Deshabilitar legacy-feign cuando todos los adaptadores estén probados
+# ============================================================

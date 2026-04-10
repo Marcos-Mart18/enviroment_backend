@@ -1,0 +1,29 @@
+# ============================================================
+# ENVIRONMENT MODULE CONFIG - MIGRATED TO MONOLITH
+# ============================================================
+modules:
+  environment:
+    enabled: true
+    schema: environment
+    notes: "Migrado de microservice-enviroment"
+    entities:
+      - Building
+      - Floor
+      - State
+      - TypeAcademicSpace
+      - AcademicSpace
+
+# Jackson Configuration
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: America/Lima
+
+# ============================================================
+# MIGRATION NOTES:
+# - Eureka client removed (not needed in monolith)
+# - Uses monolith datasource (consolidated)
+# - No external service dependencies
+# - Integrates with Schedule (AcademicSpace for scheduling)
+# ============================================================

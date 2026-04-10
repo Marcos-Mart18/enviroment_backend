@@ -11,20 +11,21 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>microservice-enviroment</module>
-        <module>microservice-course-management</module>
         <module>microservice_user</module>
-        <module>microservice_incident</module>
-        <module>microservice_auth</module>
+        <module>microservice-course-management</module>
         <module>microservice_schedule</module>
-        <module>microservice-eureka-server</module>
-        <module>microservice-gateway</module>
+        <module>microservice_incident</module>
+        <module>microservice-enviroment</module>
         <module>2microservice_inventory</module>
+        <module>gestion-ambientes</module>
     </modules>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>17</maven.compiler.release>
+        <!-- Feature flags kept false by default because no runtime validation is allowed in this phase -->
+        <monolith.enabled>false</monolith.enabled>
+        <legacy-feign.enabled>true</legacy-feign.enabled>
     </properties>
 
     <dependencyManagement>
@@ -73,4 +74,5 @@
             </plugins>
         </pluginManagement>
     </build>
+
 </project>

@@ -1,0 +1,28 @@
+# ============================================================
+# INVENTORY MODULE CONFIG - MIGRATED TO MONOLITH
+# ============================================================
+modules:
+  inventory:
+    enabled: true
+    schema: inventory
+    notes: "Migrado de 2microservice_inventory"
+    entities:
+      - Resource
+      - ResourceType
+      - CategoryResource
+      - ResourceAssignment
+      - State
+
+# Jackson Configuration
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: America/Lima
+
+# ============================================================
+# MIGRATION NOTES:
+# - Eureka client removed (not needed in monolith)
+# - Uses monolith datasource (consolidated)
+# - Check for Cloudinary integration (resource images)
+# ============================================================

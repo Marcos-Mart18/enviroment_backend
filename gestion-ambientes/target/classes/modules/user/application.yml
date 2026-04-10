@@ -1,0 +1,30 @@
+# ============================================================
+# USER MODULE CONFIG - MIGRATED TO MONOLITH
+# ============================================================
+modules:
+  user:
+    enabled: true
+    schema: users
+    notes: "Migrado de microservice_user"
+
+# Cloudinary Configuration (migrated from microservice_user)
+cloudinary:
+  cloud_name: ${CLOUDINARY_CLOUD_NAME:diyjoltuf}
+  api_key: ${CLOUDINARY_API_KEY:699915861721535}
+  api_secret: ${CLOUDINARY_API_SECRET:Cids6m4131L7zgB-xzSwLDavkpg}
+  default_profile_picture: ${DEFAULT_PROFILE_PICTURE_URL:https://res.cloudinary.com/diyjoltuf/image/upload/v1764176345/profileDefault_ai8ba9_v2qipf.jpg}
+
+# Jackson Configuration
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: America/Lima
+
+# ============================================================
+# MIGRATION NOTES:
+# - Eureka client removed (not needed in monolith)
+# - Cloudinary config preserved
+# - Database uses monolith datasource (consolidated)
+# - Legacy-feign: true (UserProfile aún necesita Auth para user status)
+# ============================================================

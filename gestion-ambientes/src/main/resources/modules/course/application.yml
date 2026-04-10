@@ -1,0 +1,28 @@
+# ============================================================
+# COURSE MODULE CONFIG - MIGRATED TO MONOLITH
+# ============================================================
+modules:
+  course:
+    enabled: true
+    schema: course
+    notes: "Migrado de microservice-course-management"
+    entities:
+      - Course
+      - Group
+      - Teacher
+      - AcademicCatalog
+      - CourseAssignment
+
+# Cache Configuration (migrated from microservice-course-management)
+spring:
+  cache:
+    type: simple
+    cache-names: courses,groups,teachers,academicCatalogs
+
+# ============================================================
+# MIGRATION NOTES:
+# - Eureka client removed (not needed in monolith)
+# - Uses monolith datasource (consolidated)
+# - Cache config preserved (simple in-memory cache)
+# - No external service dependencies
+# ============================================================
